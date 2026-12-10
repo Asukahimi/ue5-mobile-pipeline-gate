@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "target_platform": "Mobile (Android / iOS - Open World RPG)",
+  "summary": {
+    "total_assets_scanned": 2,
+    "total_violations": 2,
+    "errors": 2,
+    "warnings": 0,
+    "auto_fixable": 2,
+    "gate_status": "FAIL",
+    "class_breakdown": {
+      "SkeletalMesh": 2
+    },
+    "rule_breakdown": {
+      "SKM_LOD": 2
+    }
+  },
+  "violations": [
+    {
+      "asset_path": "/Game/_MPG_Sandbox/SK_Hero_Body",
+      "asset_name": "SK_Hero_Body",
+      "asset_class": "SkeletalMesh",
+      "rule_id": "SKM_LOD",
+      "severity": "ERROR",
+      "message": "SkeletalMesh 仅有 1 级 LOD（移动端同屏多角色要求 ≥ 3 级）",
+      "auto_fixable": true,
+      "fix_action": "generate_skeletal_mesh_lods",
+      "fix_params": {
+        "target_lod_count": 3
+      }
+    },
+    {
+      "asset_path": "/Game/_MPG_Sandbox/SK_Hero_Hair",
+      "asset_name": "SK_Hero_Hair",
+      "asset_class": "SkeletalMesh",
+      "rule_id": "SKM_LOD",
+      "severity": "ERROR",
+      "message": "SkeletalMesh 仅有 1 级 LOD（移动端同屏多角色要求 ≥ 3 级）",
+      "auto_fixable": true,
+      "fix_action": "generate_skeletal_mesh_lods",
+      "fix_params": {
+        "target_lod_count": 3
+      }
+    }
+  ],
+  "project_label": "CRPG_Sandbox (Before Auto-Fix)",
+  "scan_root": "/Game/_MPG_Sandbox",
+  "auto_fix_enabled": false
+}

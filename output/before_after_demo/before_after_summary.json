@@ -1,0 +1,48 @@
+{
+  "sandbox_assets": [
+    "/Game/_MPG_Sandbox/SK_Hero_Body",
+    "/Game/_MPG_Sandbox/SK_Hero_Hair"
+  ],
+  "before": {
+    "total_assets_scanned": 2,
+    "total_violations": 2,
+    "errors": 2,
+    "warnings": 0,
+    "auto_fixable": 2,
+    "gate_status": "FAIL",
+    "class_breakdown": {
+      "SkeletalMesh": 2
+    },
+    "rule_breakdown": {
+      "SKM_LOD": 2
+    }
+  },
+  "fix_audit_log": [
+    {
+      "asset_path": "/Game/_MPG_Sandbox/SK_Hero_Body",
+      "rule_id": "SKM_LOD",
+      "action": "generate_skeletal_mesh_lods",
+      "applied": true,
+      "detail": "regenerate_lod -> 3 LODs"
+    },
+    {
+      "asset_path": "/Game/_MPG_Sandbox/SK_Hero_Hair",
+      "rule_id": "SKM_LOD",
+      "action": "generate_skeletal_mesh_lods",
+      "applied": true,
+      "detail": "regenerate_lod -> 3 LODs"
+    }
+  ],
+  "after": {
+    "total_assets_scanned": 2,
+    "total_violations": 0,
+    "errors": 0,
+    "warnings": 0,
+    "auto_fixable": 0,
+    "gate_status": "PASS",
+    "class_breakdown": {
+      "SkeletalMesh": 2
+    },
+    "rule_breakdown": {}
+  }
+}

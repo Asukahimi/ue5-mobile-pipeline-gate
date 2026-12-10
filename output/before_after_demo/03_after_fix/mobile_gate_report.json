@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0.0",
+  "target_platform": "Mobile (Android / iOS - Open World RPG)",
+  "summary": {
+    "total_assets_scanned": 2,
+    "total_violations": 0,
+    "errors": 0,
+    "warnings": 0,
+    "auto_fixable": 0,
+    "gate_status": "PASS",
+    "class_breakdown": {
+      "SkeletalMesh": 2
+    },
+    "rule_breakdown": {}
+  },
+  "violations": [],
+  "project_label": "CRPG_Sandbox (After Auto-Fix)",
+  "scan_root": "/Game/_MPG_Sandbox",
+  "auto_fix_enabled": false
+}

@@ -1,0 +1,220 @@
+{
+  "schema_version": "1.0.0",
+  "target_platform": "Mobile (Android / iOS - Open World RPG)",
+  "summary": {
+    "total_assets_scanned": 5,
+    "total_violations": 16,
+    "errors": 9,
+    "warnings": 7,
+    "auto_fixable": 6,
+    "gate_status": "FAIL",
+    "class_breakdown": {
+      "Texture2D": 3,
+      "SkeletalMesh": 1,
+      "SoundWave": 1
+    },
+    "rule_breakdown": {
+      "TEX_MAX_DIM": 2,
+      "NAMING_PREFIX": 1,
+      "PATH_FORBIDDEN_TOKEN": 1,
+      "TEX_MIPMAP": 1,
+      "TEX_STREAMING": 1,
+      "TEX_UNCOMPRESSED": 1,
+      "TEX_POT": 1,
+      "SKM_TRIS": 1,
+      "SKM_BONES": 1,
+      "SKM_LOD": 1,
+      "SKM_MAT_SLOTS": 1,
+      "AUD_SAMPLE_RATE": 1,
+      "AUD_CHANNELS": 1,
+      "AUD_STREAMING": 1,
+      "AUD_CONCURRENCY": 1
+    }
+  },
+  "violations": [
+    {
+      "asset_path": "/Game/Environment/Temp/EnvRock_4K",
+      "asset_name": "EnvRock_4K",
+      "asset_class": "Texture2D",
+      "rule_id": "NAMING_PREFIX",
+      "severity": "WARN",
+      "message": "资产命名未遵循规范前缀 ['T_']（当前: EnvRock_4K）",
+      "auto_fixable": false,
+      "fix_action": "",
+      "fix_params": {}
+    },
+    {
+      "asset_path": "/Game/Environment/Temp/EnvRock_4K",
+      "asset_name": "EnvRock_4K",
+      "asset_class": "Texture2D",
+      "rule_id": "PATH_FORBIDDEN_TOKEN",
+      "severity": "WARN",
+      "message": "资产位于临时/测试目录 'Temp' 下，发布打包前需清理或迁出",
+      "auto_fixable": false,
+      "fix_action": "",
+      "fix_params": {}
+    },
+    {
+      "asset_path": "/Game/Environment/Temp/EnvRock_4K",
+      "asset_name": "EnvRock_4K",
+      "asset_class": "Texture2D",
+      "rule_id": "TEX_MAX_DIM",
+      "severity": "ERROR",
+      "message": "[Environment] 贴图尺寸 4096x4096 超出移动端红线 1024px",
+      "auto_fixable": true,
+      "fix_action": "set_texture_max_size_or_lodbias",
+      "fix_params": {
+        "max_texture_size": 1024,
+        "lod_bias": 2
+      }
+    },
+    {
+      "asset_path": "/Game/Environment/Temp/EnvRock_4K",
+      "asset_name": "EnvRock_4K",
+      "asset_class": "Texture2D",
+      "rule_id": "TEX_MIPMAP",
+      "severity": "ERROR",
+      "message": "非 UI 贴图 (4096x4096) 关闭了 Mipmap，移动端远景会严重闪烁且浪费纹理带宽",
+      "auto_fixable": true,
+      "fix_action": "enable_texture_mipmaps",
+      "fix_params": {}
+    },
+    {
+      "asset_path": "/Game/Environment/Temp/EnvRock_4K",
+      "asset_name": "EnvRock_4K",
+      "asset_class": "Texture2D",
+      "rule_id": "TEX_STREAMING",
+      "severity": "WARN",
+      "message": "大尺寸贴图 (4096x4096 > 512px) 未启用 Texture Streaming，常驻显存压力高",
+      "auto_fixable": true,
+      "fix_action": "enable_texture_streaming",
+      "fix_params": {}
+    },
+    {
+      "asset_path": "/Game/Environment/Temp/EnvRock_4K",
+      "asset_name": "EnvRock_4K",
+      "asset_class": "Texture2D",
+      "rule_id": "TEX_UNCOMPRESSED",
+      "severity": "ERROR",
+      "message": "非 UI 贴图使用了高开销压缩格式 (TC_UserInterface2D)，移动端内存开销为 ASTC 的 4~8 倍",
+      "auto_fixable": false,
+      "fix_action": "",
+      "fix_params": {}
+    },
+    {
+      "asset_path": "/Game/FX/T_Spark_NonPOT",
+      "asset_name": "T_Spark_NonPOT",
+      "asset_class": "Texture2D",
+      "rule_id": "TEX_POT",
+      "severity": "ERROR",
+      "message": "非 UI 贴图尺寸 600x600 非 2 的幂次，移动端无法生成 Mipmap 且 ASTC 压缩效率下降",
+      "auto_fixable": false,
+      "fix_action": "",
+      "fix_params": {}
+    },
+    {
+      "asset_path": "/Game/FX/T_Spark_NonPOT",
+      "asset_name": "T_Spark_NonPOT",
+      "asset_class": "Texture2D",
+      "rule_id": "TEX_MAX_DIM",
+      "severity": "WARN",
+      "message": "[FX] 贴图尺寸 600x600 超出移动端红线 512px",
+      "auto_fixable": true,
+      "fix_action": "set_texture_max_size_or_lodbias",
+      "fix_params": {
+        "max_texture_size": 512,
+        "lod_bias": 1
+      }
+    },
+    {
+      "asset_path": "/Game/Character/Boss/SK_Boss_Heavy",
+      "asset_name": "SK_Boss_Heavy",
+      "asset_class": "SkeletalMesh",
+      "rule_id": "SKM_TRIS",
+      "severity": "ERROR",
+      "message": "SkeletalMesh LOD0 面数 82,000 超过移动端硬红线 70,000",
+      "auto_fixable": false,
+      "fix_action": "",
+      "fix_params": {}
+    },
+    {
+      "asset_path": "/Game/Character/Boss/SK_Boss_Heavy",
+      "asset_name": "SK_Boss_Heavy",
+      "asset_class": "SkeletalMesh",
+      "rule_id": "SKM_BONES",
+      "severity": "ERROR",
+      "message": "骨骼数 280 超过移动端硬上限 260（蒙皮开销与移动端 GPU 矩阵上限风险）",
+      "auto_fixable": false,
+      "fix_action": "",
+      "fix_params": {}
+    },
+    {
+      "asset_path": "/Game/Character/Boss/SK_Boss_Heavy",
+      "asset_name": "SK_Boss_Heavy",
+      "asset_class": "SkeletalMesh",
+      "rule_id": "SKM_LOD",
+      "severity": "ERROR",
+      "message": "SkeletalMesh 仅有 1 级 LOD（移动端同屏多角色要求 ≥ 3 级）",
+      "auto_fixable": true,
+      "fix_action": "generate_skeletal_mesh_lods",
+      "fix_params": {
+        "target_lod_count": 3
+      }
+    },
+    {
+      "asset_path": "/Game/Character/Boss/SK_Boss_Heavy",
+      "asset_name": "SK_Boss_Heavy",
+      "asset_class": "SkeletalMesh",
+      "rule_id": "SKM_MAT_SLOTS",
+      "severity": "ERROR",
+      "message": "SkeletalMesh 材质槽数 9 超过上限 8",
+      "auto_fixable": false,
+      "fix_action": "",
+      "fix_params": {}
+    },
+    {
+      "asset_path": "/Game/Audio/SFX_Explosion_Long",
+      "asset_name": "SFX_Explosion_Long",
+      "asset_class": "SoundWave",
+      "rule_id": "AUD_SAMPLE_RATE",
+      "severity": "WARN",
+      "message": "音频采样率 48000Hz 超出移动端预算 24000Hz（白白增大移动端包体与解码 CPU）",
+      "auto_fixable": false,
+      "fix_action": "",
+      "fix_params": {}
+    },
+    {
+      "asset_path": "/Game/Audio/SFX_Explosion_Long",
+      "asset_name": "SFX_Explosion_Long",
+      "asset_class": "SoundWave",
+      "rule_id": "AUD_CHANNELS",
+      "severity": "WARN",
+      "message": "普通 SFX 为 2 声道，移动端 3D 空间音效要求单声道 (Mono) 以减半内存与声道开销",
+      "auto_fixable": false,
+      "fix_action": "",
+      "fix_params": {}
+    },
+    {
+      "asset_path": "/Game/Audio/SFX_Explosion_Long",
+      "asset_name": "SFX_Explosion_Long",
+      "asset_class": "SoundWave",
+      "rule_id": "AUD_STREAMING",
+      "severity": "ERROR",
+      "message": "长音频 (14.5s) 未启用 Streamed/PrimeOnLoad，整段常驻内存风险",
+      "auto_fixable": true,
+      "fix_action": "enable_audio_streaming",
+      "fix_params": {}
+    },
+    {
+      "asset_path": "/Game/Audio/SFX_Explosion_Long",
+      "asset_name": "SFX_Explosion_Long",
+      "asset_class": "SoundWave",
+      "rule_id": "AUD_CONCURRENCY",
+      "severity": "WARN",
+      "message": "音频资产未配置 SoundClass 或 Concurrency 并发组，高并发战斗/场景下易击穿移动端声道上限",
+      "auto_fixable": false,
+      "fix_action": "",
+      "fix_params": {}
+    }
+  ]
+}

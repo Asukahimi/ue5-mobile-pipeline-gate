@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+*.log
+.DS_Store
+Thumbs.db
+output/crpg_audit/ue5_cmd.log
+output/before_after_demo/ue5_sandbox.log
+output/editor_run/

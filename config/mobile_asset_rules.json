@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0.0",
+  "target_platform": "Mobile (Android / iOS - Open World RPG)",
+  "naming_conventions": {
+    "Texture2D": ["T_"],
+    "StaticMesh": ["SM_", "S_"],
+    "SkeletalMesh": ["SK_", "SKM_"],
+    "Material": ["M_"],
+    "MaterialInstanceConstant": ["MI_"],
+    "SoundWave": ["SW_", "SFX_", "VO_", "BGM_", "AMB_"],
+    "SoundCue": ["SC_"]
+  },
+  "texture_rules": {
+    "require_power_of_two": true,
+    "require_mipmaps_non_ui": true,
+    "require_streaming_above_px": 512,
+    "max_dimension_by_group": {
+      "Character": 2048,
+      "Environment": 1024,
+      "FX": 512,
+      "UI": 2048,
+      "Default": 1024
+    },
+    "mobile_lod_bias_min_for_2k": 1,
+    "disallow_uncompressed_non_ui": true
+  },
+  "static_mesh_rules": {
+    "warn_triangles": 15000,
+    "error_triangles": 40000,
+    "require_lods_above_triangles": 3000,
+    "min_lod_count": 3,
+    "max_material_slots_warn": 3,
+    "max_material_slots_error": 6
+  },
+  "skeletal_mesh_rules": {
+    "warn_triangles": 35000,
+    "error_triangles": 70000,
+    "warn_bones": 150,
+    "error_bones": 260,
+    "require_lods_above_triangles": 8000,
+    "min_lod_count": 3,
+    "max_material_slots_warn": 4,
+    "max_material_slots_error": 8
+  },
+  "audio_rules": {
+    "max_sample_rate_hz_sfx": 24000,
+    "max_sample_rate_hz_bgm_vo": 44100,
+    "max_channels_sfx": 1,
+    "require_concurrency_or_sound_class": true,
+    "require_streaming_duration_sec": 10.0,
+    "warn_memory_kb_single_sfx": 512
+  },
+  "packaging_rules": {
+    "max_unassigned_chunk_ratio_warn": 0.25,
+    "forbidden_path_tokens": ["Test", "Temp", "WIP", "Sandbox"],
+    "max_asset_path_length": 180
+  },
+  "ci_gate_policy": {
+    "fail_on_error": true,
+    "fail_on_warn_count_above": 99999
+  }
+}

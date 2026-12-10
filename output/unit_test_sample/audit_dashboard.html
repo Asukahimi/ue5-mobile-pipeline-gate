@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UE5 Mobile Pipeline Gate — 移动端资产合规门禁仪表盘</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --card: #1c222b;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --pass: #3fb950;
+    --warn: #d29922;
+    --err: #f85149;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 24px 28px;
+    line-height: 1.5;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+  }
+  .header h1 { font-size: 20px; font-weight: 700; }
+  .header p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .gate-pill {
+    font-size: 14px;
+    font-weight: 700;
+    padding: 6px 16px;
+    border-radius: 99px;
+    letter-spacing: 0.8px;
+  }
+  .gate-pill.PASS { background: rgba(63,185,80,0.18); color: var(--pass); border: 1px solid var(--pass); }
+  .gate-pill.FAIL { background: rgba(248,81,73,0.18); color: var(--err); border: 1px solid var(--err); }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .kpi {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .kpi .val { font-size: 26px; font-weight: 700; }
+  .kpi .lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .charts-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .panel h2 { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 12px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 12px; }
+  .bar-lbl { width: 155px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-track { flex: 1; height: 10px; background: #0d1117; border-radius: 5px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--accent); border-radius: 5px; }
+  .bar-num { width: 42px; text-align: right; color: var(--muted); font-family: Consolas, monospace; }
+  .filters {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .filters input, .filters select {
+    background: #0d1117;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  .filters input { width: 280px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; background: #12171f; position: sticky; top: 0; }
+  tr:hover td { background: rgba(88,166,255,0.05); }
+  code { font-family: Consolas, monospace; font-size: 11px; background: #0d1117; padding: 2px 5px; border-radius: 4px; }
+  .badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+  .badge.ERROR { background: rgba(248,81,73,0.18); color: var(--err); }
+  .badge.WARN { background: rgba(210,153,34,0.18); color: var(--warn); }
+  .fix-yes { color: var(--pass); font-weight: 600; }
+  .fix-no { color: var(--muted); }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>UE5 Mobile Pipeline Gate — 移动端资产合规门禁仪表盘</h1>
+      <p id="metaLine"></p>
+    </div>
+    <div id="gatePill" class="gate-pill"></div>
+  </div>
+
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="charts-row">
+    <div class="panel">
+      <h2>违规规则分布 (Rule Breakdown)</h2>
+      <div id="ruleBars"></div>
+    </div>
+    <div class="panel">
+      <h2>扫描资产类别分布 (Asset Classes)</h2>
+      <div id="classBars"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>逐资产违规与自动修复清单</h2>
+    <div class="filters">
+      <input id="searchInput" type="text" placeholder="按资产路径、名称或规则过滤...">
+      <select id="sevFilter">
+        <option value="ALL">全部严重度</option>
+        <option value="ERROR">仅 ERROR (阻断)</option>
+        <option value="WARN">仅 WARN (预警)</option>
+      </select>
+      <select id="clsFilter">
+        <option value="ALL">全部资产类型</option>
+      </select>
+      <select id="fixFilter">
+        <option value="ALL">全部修复类型</option>
+        <option value="YES">仅支持一键 Auto-Fix</option>
+        <option value="NO">需人工处理</option>
+      </select>
+      <span id="countLabel" style="font-size:12px;color:var(--muted);align-self:center;margin-left:auto;"></span>
+    </div>
+    <div style="max-height:540px;overflow-y:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:78px;">严重度</th>
+            <th style="width:145px;">规则 ID</th>
+            <th style="width:110px;">资产类型</th>
+            <th style="width:28%;">资产路径</th>
+            <th>移动端红线问题描述</th>
+            <th style="width:140px;">修复策略</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+<script>
+const REPORT = {"schema_version": "1.0.0", "target_platform": "Mobile (Android / iOS - Open World RPG)", "summary": {"total_assets_scanned": 5, "total_violations": 16, "errors": 9, "warnings": 7, "auto_fixable": 6, "gate_status": "FAIL", "class_breakdown": {"Texture2D": 3, "SkeletalMesh": 1, "SoundWave": 1}, "rule_breakdown": {"TEX_MAX_DIM": 2, "NAMING_PREFIX": 1, "PATH_FORBIDDEN_TOKEN": 1, "TEX_MIPMAP": 1, "TEX_STREAMING": 1, "TEX_UNCOMPRESSED": 1, "TEX_POT": 1, "SKM_TRIS": 1, "SKM_BONES": 1, "SKM_LOD": 1, "SKM_MAT_SLOTS": 1, "AUD_SAMPLE_RATE": 1, "AUD_CHANNELS": 1, "AUD_STREAMING": 1, "AUD_CONCURRENCY": 1}}, "violations": [{"asset_path": "/Game/Environment/Temp/EnvRock_4K", "asset_name": "EnvRock_4K", "asset_class": "Texture2D", "rule_id": "NAMING_PREFIX", "severity": "WARN", "message": "资产命名未遵循规范前缀 ['T_']（当前: EnvRock_4K）", "auto_fixable": false, "fix_action": "", "fix_params": {}}, {"asset_path": "/Game/Environment/Temp/EnvRock_4K", "asset_name": "EnvRock_4K", "asset_class": "Texture2D", "rule_id": "PATH_FORBIDDEN_TOKEN", "severity": "WARN", "message": "资产位于临时/测试目录 'Temp' 下，发布打包前需清理或迁出", "auto_fixable": false, "fix_action": "", "fix_params": {}}, {"asset_path": "/Game/Environment/Temp/EnvRock_4K", "asset_name": "EnvRock_4K", "asset_class": "Texture2D", "rule_id": "TEX_MAX_DIM", "severity": "ERROR", "message": "[Environment] 贴图尺寸 4096x4096 超出移动端红线 1024px", "auto_fixable": true, "fix_action": "set_texture_max_size_or_lodbias", "fix_params": {"max_texture_size": 1024, "lod_bias": 2}}, {"asset_path": "/Game/Environment/Temp/EnvRock_4K", "asset_name": "EnvRock_4K", "asset_class": "Texture2D", "rule_id": "TEX_MIPMAP", "severity": "ERROR", "message": "非 UI 贴图 (4096x4096) 关闭了 Mipmap，移动端远景会严重闪烁且浪费纹理带宽", "auto_fixable": true, "fix_action": "enable_texture_mipmaps", "fix_params": {}}, {"asset_path": "/Game/Environment/Temp/EnvRock_4K", "asset_name": "EnvRock_4K", "asset_class": "Texture2D", "rule_id": "TEX_STREAMING", "severity": "WARN", "message": "大尺寸贴图 (4096x4096 > 512px) 未启用 Texture Streaming，常驻显存压力高", "auto_fixable": true, "fix_action": "enable_texture_streaming", "fix_params": {}}, {"asset_path": "/Game/Environment/Temp/EnvRock_4K", "asset_name": "EnvRock_4K", "asset_class": "Texture2D", "rule_id": "TEX_UNCOMPRESSED", "severity": "ERROR", "message": "非 UI 贴图使用了高开销压缩格式 (TC_UserInterface2D)，移动端内存开销为 ASTC 的 4~8 倍", "auto_fixable": false, "fix_action": "", "fix_params": {}}, {"asset_path": "/Game/FX/T_Spark_NonPOT", "asset_name": "T_Spark_NonPOT", "asset_class": "Texture2D", "rule_id": "TEX_POT", "severity": "ERROR", "message": "非 UI 贴图尺寸 600x600 非 2 的幂次，移动端无法生成 Mipmap 且 ASTC 压缩效率下降", "auto_fixable": false, "fix_action": "", "fix_params": {}}, {"asset_path": "/Game/FX/T_Spark_NonPOT", "asset_name": "T_Spark_NonPOT", "asset_class": "Texture2D", "rule_id": "TEX_MAX_DIM", "severity": "WARN", "message": "[FX] 贴图尺寸 600x600 超出移动端红线 512px", "auto_fixable": true, "fix_action": "set_texture_max_size_or_lodbias", "fix_params": {"max_texture_size": 512, "lod_bias": 1}}, {"asset_path": "/Game/Character/Boss/SK_Boss_Heavy", "asset_name": "SK_Boss_Heavy", "asset_class": "SkeletalMesh", "rule_id": "SKM_TRIS", "severity": "ERROR", "message": "SkeletalMesh LOD0 面数 82,000 超过移动端硬红线 70,000", "auto_fixable": false, "fix_action": "", "fix_params": {}}, {"asset_path": "/Game/Character/Boss/SK_Boss_Heavy", "asset_name": "SK_Boss_Heavy", "asset_class": "SkeletalMesh", "rule_id": "SKM_BONES", "severity": "ERROR", "message": "骨骼数 280 超过移动端硬上限 260（蒙皮开销与移动端 GPU 矩阵上限风险）", "auto_fixable": false, "fix_action": "", "fix_params": {}}, {"asset_path": "/Game/Character/Boss/SK_Boss_Heavy", "asset_name": "SK_Boss_Heavy", "asset_class": "SkeletalMesh", "rule_id": "SKM_LOD", "severity": "ERROR", "message": "SkeletalMesh 仅有 1 级 LOD（移动端同屏多角色要求 ≥ 3 级）", "auto_fixable": true, "fix_action": "generate_skeletal_mesh_lods", "fix_params": {"target_lod_count": 3}}, {"asset_path": "/Game/Character/Boss/SK_Boss_Heavy", "asset_name": "SK_Boss_Heavy", "asset_class": "SkeletalMesh", "rule_id": "SKM_MAT_SLOTS", "severity": "ERROR", "message": "SkeletalMesh 材质槽数 9 超过上限 8", "auto_fixable": false, "fix_action": "", "fix_params": {}}, {"asset_path": "/Game/Audio/SFX_Explosion_Long", "asset_name": "SFX_Explosion_Long", "asset_class": "SoundWave", "rule_id": "AUD_SAMPLE_RATE", "severity": "WARN", "message": "音频采样率 48000Hz 超出移动端预算 24000Hz（白白增大移动端包体与解码 CPU）", "auto_fixable": false, "fix_action": "", "fix_params": {}}, {"asset_path": "/Game/Audio/SFX_Explosion_Long", "asset_name": "SFX_Explosion_Long", "asset_class": "SoundWave", "rule_id": "AUD_CHANNELS", "severity": "WARN", "message": "普通 SFX 为 2 声道，移动端 3D 空间音效要求单声道 (Mono) 以减半内存与声道开销", "auto_fixable": false, "fix_action": "", "fix_params": {}}, {"asset_path": "/Game/Audio/SFX_Explosion_Long", "asset_name": "SFX_Explosion_Long", "asset_class": "SoundWave", "rule_id": "AUD_STREAMING", "severity": "ERROR", "message": "长音频 (14.5s) 未启用 Streamed/PrimeOnLoad，整段常驻内存风险", "auto_fixable": true, "fix_action": "enable_audio_streaming", "fix_params": {}}, {"asset_path": "/Game/Audio/SFX_Explosion_Long", "asset_name": "SFX_Explosion_Long", "asset_class": "SoundWave", "rule_id": "AUD_CONCURRENCY", "severity": "WARN", "message": "音频资产未配置 SoundClass 或 Concurrency 并发组，高并发战斗/场景下易击穿移动端声道上限", "auto_fixable": false, "fix_action": "", "fix_params": {}}]};
+const s = REPORT.summary;
+
+document.getElementById("metaLine").textContent =
+  `工程：${REPORT.project_label || 'UE5 Project'} ｜ 扫描目录：${REPORT.scan_root || '/Game'} ｜ 目标平台：${REPORT.target_platform}`;
+
+const pill = document.getElementById("gatePill");
+pill.textContent = `CI GATE: ${s.gate_status}`;
+pill.classList.add(s.gate_status);
+
+document.getElementById("kpiGrid").innerHTML = `
+  <div class="kpi"><div class="val">${s.total_assets_scanned}</div><div class="lbl">扫描 UE5 资产总数</div></div>
+  <div class="kpi"><div class="val" style="color:var(--err)">${s.errors}</div><div class="lbl">ERROR (阻断级红线)</div></div>
+  <div class="kpi"><div class="val" style="color:var(--warn)">${s.warnings}</div><div class="lbl">WARN (预警项)</div></div>
+  <div class="kpi"><div class="val" style="color:var(--pass)">${s.auto_fixable}</div><div class="lbl">支持一键 Auto-Fix</div></div>
+  <div class="kpi"><div class="val" style="color:var(--accent)">${s.total_violations}</div><div class="lbl">违规条目总计</div></div>
+`;
+
+function renderBars(containerId, obj, color) {
+  const entries = Object.entries(obj || {});
+  const maxV = Math.max(1, ...entries.map(e => e[1]));
+  document.getElementById(containerId).innerHTML = entries.length === 0
+    ? '<div style="color:var(--muted);font-size:12px;">无数据</div>'
+    : entries.map(([k, v]) => `
+      <div class="bar-row">
+        <div class="bar-lbl" title="${k}"><code>${k}</code></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${(v/maxV*100).toFixed(1)}%;background:${color}"></div></div>
+        <div class="bar-num">${v}</div>
+      </div>
+    `).join("");
+}
+renderBars("ruleBars", s.rule_breakdown, "#f85149");
+renderBars("classBars", s.class_breakdown, "#58a6ff");
+
+const clsSelect = document.getElementById("clsFilter");
+Object.keys(s.class_breakdown || {}).forEach(c => {
+  const opt = document.createElement("option");
+  opt.value = c; opt.textContent = c;
+  clsSelect.appendChild(opt);
+});
+
+const allVs = [...(REPORT.violations || [])].sort((a, b) =>
+  (a.severity === "ERROR" ? 0 : 1) - (b.severity === "ERROR" ? 0 : 1) || a.rule_id.localeCompare(b.rule_id)
+);
+
+function renderTable() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const sev = document.getElementById("sevFilter").value;
+  const cls = document.getElementById("clsFilter").value;
+  const fix = document.getElementById("fixFilter").value;
+
+  const filtered = allVs.filter(v => {
+    if (sev !== "ALL" && v.severity !== sev) return false;
+    if (cls !== "ALL" && v.asset_class !== cls) return false;
+    if (fix === "YES" && !v.auto_fixable) return false;
+    if (fix === "NO" && v.auto_fixable) return false;
+    if (q && !(v.asset_path.toLowerCase().includes(q) || v.rule_id.toLowerCase().includes(q) || v.message.toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  document.getElementById("countLabel").textContent = `显示 ${filtered.length} / ${allVs.length} 条`;
+  document.getElementById("tbody").innerHTML = filtered.map(v => `
+    <tr>
+      <td><span class="badge ${v.severity}">${v.severity}</span></td>
+      <td><code>${v.rule_id}</code></td>
+      <td><code>${v.asset_class}</code></td>
+      <td style="word-break:break-all;"><code>${v.asset_path}</code></td>
+      <td>${v.message}</td>
+      <td>${v.auto_fixable ? `<span class="fix-yes">✅ ${v.fix_action}</span>` : '<span class="fix-no">人工精修</span>'}</td>
+    </tr>
+  `).join("");
+}
+
+["searchInput", "sevFilter", "clsFilter", "fixFilter"].forEach(id =>
+  document.getElementById(id).addEventListener("input", renderTable)
+);
+renderTable();
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.0.0",
+  "description": "UE5 跨端开放世界 RPG 机型分级、画质/环境/音频分档配置与性能预算红线",
+  "profiles": {
+    "PC_High": {
+      "label": "PC 高画质基准 (Reference)",
+      "device_tier": "PC / Console",
+      "budgets": {
+        "target_fps": 60,
+        "min_fps_pass": 55,
+        "max_draw_calls": 2200,
+        "max_texture_pool_mb": 3000,
+        "max_audio_voices": 64
+      },
+      "cvars": {
+        "r.ScreenPercentage": 100,
+        "sg.ViewDistanceQuality": 3,
+        "sg.ShadowQuality": 3,
+        "sg.GlobalIlluminationQuality": 3,
+        "sg.ReflectionQuality": 3,
+        "sg.PostProcessQuality": 3,
+        "sg.TextureQuality": 3,
+        "sg.EffectsQuality": 3,
+        "sg.FoliageQuality": 3,
+        "r.Streaming.PoolSize": 3000,
+        "r.SkeletalMeshLODBias": 0,
+        "r.MipMapLODBias": 0,
+        "au.MaxChannels": 64
+      }
+    },
+    "Mobile_High": {
+      "label": "移动端旗舰机 (Snapdragon 8 Gen 3 / A17 Pro+)",
+      "device_tier": "Mobile Tier-1 (High)",
+      "budgets": {
+        "target_fps": 60,
+        "min_fps_pass": 50,
+        "max_draw_calls": 950,
+        "max_texture_pool_mb": 1024,
+        "max_audio_voices": 40
+      },
+      "cvars": {
+        "r.ScreenPercentage": 85,
+        "sg.ViewDistanceQuality": 2,
+        "sg.ShadowQuality": 2,
+        "sg.GlobalIlluminationQuality": 1,
+        "sg.ReflectionQuality": 1,
+        "sg.PostProcessQuality": 2,
+        "sg.TextureQuality": 2,
+        "sg.EffectsQuality": 2,
+        "sg.FoliageQuality": 2,
+        "r.Streaming.PoolSize": 1024,
+        "r.SkeletalMeshLODBias": 0,
+        "r.MipMapLODBias": 0,
+        "au.MaxChannels": 40
+      }
+    },
+    "Mobile_Mid": {
+      "label": "移动端主流机 (Snapdragon 8+ Gen 1 / Dimensity 8300 / iPhone 13)",
+      "device_tier": "Mobile Tier-2 (Mid)",
+      "budgets": {
+        "target_fps": 45,
+        "min_fps_pass": 38,
+        "max_draw_calls": 650,
+        "max_texture_pool_mb": 640,
+        "max_audio_voices": 28
+      },
+      "cvars": {
+        "r.ScreenPercentage": 75,
+        "sg.ViewDistanceQuality": 1,
+        "sg.ShadowQuality": 1,
+        "sg.GlobalIlluminationQuality": 0,
+        "sg.ReflectionQuality": 0,
+        "sg.PostProcessQuality": 1,
+        "sg.TextureQuality": 1,
+        "sg.EffectsQuality": 1,
+        "sg.FoliageQuality": 1,
+        "r.Streaming.PoolSize": 640,
+        "r.SkeletalMeshLODBias": 1,
+        "r.MipMapLODBias": 1,
+        "au.MaxChannels": 28
+      }
+    },
+    "Mobile_Low": {
+      "label": "移动端保底中低端机 (Snapdragon 778G / 6GB RAM)",
+      "device_tier": "Mobile Tier-3 (Low)",
+      "budgets": {
+        "target_fps": 30,
+        "min_fps_pass": 28,
+        "max_draw_calls": 420,
+        "max_texture_pool_mb": 384,
+        "max_audio_voices": 20
+      },
+      "cvars": {
+        "r.ScreenPercentage": 65,
+        "sg.ViewDistanceQuality": 0,
+        "sg.ShadowQuality": 0,
+        "sg.GlobalIlluminationQuality": 0,
+        "sg.ReflectionQuality": 0,
+        "sg.PostProcessQuality": 0,
+        "sg.TextureQuality": 0,
+        "sg.EffectsQuality": 0,
+        "sg.FoliageQuality": 0,
+        "r.Streaming.PoolSize": 384,
+        "r.SkeletalMeshLODBias": 2,
+        "r.MipMapLODBias": 2,
+        "au.MaxChannels": 20
+      }
+    }
+  }
+}

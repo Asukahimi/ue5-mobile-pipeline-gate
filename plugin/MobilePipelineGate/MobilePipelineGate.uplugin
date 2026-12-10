@@ -1,0 +1,23 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "1.0.0",
+  "FriendlyName": "Mobile Pipeline Gate",
+  "Description": "Data-driven UE5 Mobile Asset Compliance Gate, Auto-Fix, DeviceProfile Tier Switcher & Automated Camera Perf Tour.",
+  "Category": "Technical Design / Pipeline",
+  "CreatedBy": "Asukahimi",
+  "CreatedByURL": "https://github.com/Asukahimi",
+  "CanContainContent": true,
+  "IsBetaVersion": false,
+  "Installed": false,
+  "Plugins": [
+    {
+      "Name": "PythonScriptPlugin",
+      "Enabled": true
+    },
+    {
+      "Name": "EditorScriptingUtilities",
+      "Enabled": true
+    }
+  ]
+}
