@@ -50,9 +50,9 @@ python scripts\run_unit_tests.py
 ```
 
 ### 2. 对真实 UE 5.8 工程跑 Headless 只读移动端资产门禁
-双击 `run_audit_crpg.bat`，或命令行指定任意 `.uproject`：
+将任意 `.uproject` 拖到 `run_audit.bat` 上，或命令行执行：
 ```powershell
-python scripts\run_ue5_audit.py --uproject E:\Good\CRPG\CRPG.uproject --out output\crpg_audit
+python scripts\run_ue5_audit.py --uproject Path\To\YourProject.uproject --out output\latest_audit
 ```
 * 默认为 **只读审计模式（Read-Only）**，绝不改动原工程任何 `.uasset`；
 * 附加 `--auto-fix` 可对安全项（Mipmap / Streaming / MaxTextureSize / Audio PrimeOnLoad）执行批量修复并输出审计日志；
